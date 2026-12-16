@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172033"><title>حسابدار من</title>
+<style>
+:root{--navy:#172033;--navy2:#25334e;--blue:#0878d1;--green:#08a34a;--red:#c93636;--paper:#f5f2f3;--line:#d9d4d8;--ink:#28242a;--muted:#77717a}
+*{box-sizing:border-box}body{margin:0;background:#dfe3e8;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Tahoma",sans-serif}
+header{background:linear-gradient(180deg,#111827,#29364e);color:white;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 2px 7px #0004}
+header h1{font-size:18px;margin:0}header .left{font-size:22px;letter-spacing:7px}main{max-width:900px;margin:auto;background:#e7e4e6;min-height:calc(100vh - 58px);padding-bottom:12px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:#f5f0f2;border-bottom:4px solid #b8b5ba}
+.tab{border:1px solid #d7d2d6;background:linear-gradient(#fff,#e7e2e6);padding:9px 2px 7px;color:#514b52;font-weight:700;font-size:12px;min-width:0}
+.tab .ico{display:block;font-size:23px;margin-bottom:4px}.tab.active{background:linear-gradient(#1687e9,#0054b8);color:white}
+.subtabs{display:flex;gap:6px;padding:9px;overflow:auto}.subtabs button{white-space:nowrap;border:1px solid #c8c2c7;border-radius:7px;padding:8px 12px;background:#f9f7f8;color:#45404a}.subtabs button.active{background:#d5e8fa;border-color:#4b91ce;color:#07569b}
+.panel{display:none;padding:7px 9px}.panel.active{display:block}.tablewrap{background:#f9f6f7;border:1px solid #c9c4c8;overflow:auto;max-height:55vh}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}th{background:#e9e4e8;color:#394052;font-weight:700;position:sticky;top:0}td,th{padding:11px 8px;border-bottom:1px solid #d8d2d7;text-align:right}tbody tr:nth-child(even){background:#f1edef}.num{font-variant-numeric:tabular-nums;white-space:nowrap}.green{color:#168344;font-weight:700}.red{color:#c32e35;font-weight:700}.muted{color:var(--muted)}
+.bottom{background:linear-gradient(#202b40,#111827);color:white;padding:10px;position:sticky;bottom:0;margin-top:8px}.total{text-align:center;font-weight:700;margin:0 0 9px;font-size:14px}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.actions button{border:0;border-radius:5px;padding:11px 4px;color:white;font-weight:700;background:linear-gradient(#12b95b,#07843e);font-size:13px}.actions .bluebtn{background:linear-gradient(#1689ed,#0057ba)}
+.card{background:#faf8f9;border:1px solid #d4cfd3;border-radius:8px;padding:12px;margin:8px 0}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.metric{background:#fff;border:1px solid #d6d0d5;border-radius:8px;padding:12px}.metric small{color:#746d76}.metric strong{display:block;margin-top:7px;font-size:18px}
+label{display:block;font-size:12px;color:#625b64;margin:9px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cfc8ce;border-radius:6px;background:white;font:inherit;font-size:14px;min-width:0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 9px}.full{grid-column:1/-1}.btn{border:0;border-radius:6px;background:#0b9c4a;color:white;padding:11px 15px;font:inherit;font-weight:700}.btn.secondary{background:#e0edf8;color:#075b9d}.btn.danger{background:#fbe5e5;color:#a22222}.row{display:flex;gap:7px;align-items:center}.row>*{flex:1}.empty{text-align:center;color:#888;padding:25px}.smallbtn{padding:5px 8px;font-size:11px;border:0;border-radius:5px;background:#dceaf6;color:#075b9d;margin:2px}
+@media(min-width:650px){.metrics{grid-template-columns:repeat(4,1fr)}.panel{padding:12px 18px}.tab{font-size:14px}.tab .ico{font-size:26px}}
+</style></head><body>
+<header><div class="left">☷ ⇄</div><h1>حسابداری شخصی ـ حسابدار من</h1><div>ⓘ ☎ 🍎</div></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="reports"><span class="ico">📊</span>گزارش‌ها</button>
+<button class="tab" data-tab="installments"><span class="ico">🧮</span>اقساط</button>
+<button class="tab" data-tab="checks"><span class="ico">🧾</span>چک‌ها</button>
+<button class="tab" data-tab="income"><span class="ico">📁</span>درآمدها</button>
+<button class="tab" data-tab="expense"><span class="ico">💵</span>هزینه‌ها</button>
+</nav>
+<section id="reports" class="panel active">
+<div class="subtabs"><button class="active" data-report="overview">خلاصه حساب‌ها</button><button data-report="people">اشخاص</button><button data-report="ledger">گردش حساب</button></div>
+<div id="overview" class="reportview">
+<div class="metrics"><div class="metric"><small>جمع درآمدها</small><strong class="green" id="sumIncome">۰</strong></div><div class="metric"><small>جمع هزینه‌ها</small><strong class="red" id="sumExpense">۰</strong></div><div class="metric"><small>طلب از اشخاص</small><strong id="sumReceivable">۰</strong></div><div class="metric"><small>بدهی به اشخاص</small><strong id="sumPayable">۰</strong></div></div>
+<div class="card"><b>آخرین ثبت‌ها</b><div id="recent"></div></div></div>
+<div id="people" class="reportview" style="display:none"><div class="card"><div class="row"><input id="personName" placeholder="نام شخص یا طرف حساب"><button class="btn" id="addPerson">افزودن شخص</button></div></div><div class="tablewrap"><table><thead><tr><th>نام شخص</th><th>مانده حساب</th><th>عملیات</th></tr></thead><tbody id="peopleRows"></tbody></table></div></div>
+<div id="ledger" class="reportview" style="display:none"><div class="card"><label>انتخاب شخص</label><select id="ledgerPerson"></select></div><div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>شرح</th><th>بدهکار</th><th>بستانکار</th><th>مانده</th><th>عملیات</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div>
+</section>
+<section id="income" class="panel"><div class="card"><b>ثبت درآمد جدید</b><div class="formgrid"><div><label>دسته‌بندی</label><input id="incCat" placeholder="مثلاً حقوق، فروش"></div><div><label>مبلغ (تومان)</label><input id="incAmount" inputmode="numeric" placeholder="مبلغ"></div><div><label>تاریخ</label><input id="incDate" placeholder="۱۴۰۵/۰۹/۱۲"></div><div><label>حساب</label><input id="incAccount" placeholder="نقدی، بانک..."></div><div class="full"><label>شرح</label><input id="incDesc" placeholder="توضیحات"></div></div><button class="btn" onclick="addFlow('income')">ثبت درآمد جدید</button></div><div class="tablewrap"><table><thead><tr><th>مبلغ (تومان)</th><th>دسته‌بندی</th><th>حساب</th><th>تاریخ</th><th>عملیات</th></tr></thead><tbody id="incomeRows"></tbody></table></div></section>
+<section id="expense" class="panel"><div class="card"><b>ثبت هزینه جدید</b><div class="formgrid"><div><label>دسته‌بندی</label><input id="expCat" placeholder="مثلاً خوراک، قبض"></div><div><label>مبلغ (تومان)</label><input id="expAmount" inputmode="numeric" placeholder="مبلغ"></div><div><label>تاریخ</label><input id="expDate" placeholder="۱۴۰۵/۰۹/۱۲"></div><div><label>حساب</label><input id="expAccount" placeholder="نقدی، بانک..."></div><div class="full"><label>شرح</label><input id="expDesc" placeholder="توضیحات"></div></div><button class="btn" onclick="addFlow('expense')">ثبت هزینه جدید</button></div><div class="tablewrap"><table><thead><tr><th>مبلغ (تومان)</th><th>دسته‌بندی</th><th>حساب</th><th>تاریخ</th><th>عملیات</th></tr></thead><tbody id="expenseRows"></tbody></table></div></section>
+<section id="checks" class="panel"><div class="card"><b>ثبت چک</b><div class="formgrid"><div><label>نوع چک</label><select id="chType"><option>دریافتی</option><option>پرداختی</option></select></div><div><label>مبلغ (تومان)</label><input id="chAmount" inputmode="numeric"></div><div><label>شماره چک</label><input id="chNo"></div><div><label>بانک</label><input id="chBank"></div><div><label>صاحب حساب / طرف حساب</label><input id="chPerson"></div><div><label>تاریخ سررسید</label><input id="chDate" placeholder="۱۴۰۵/۰۹/۱۲"></div></div><button class="btn" onclick="addCheck()">ثبت چک</button></div><div class="tablewrap"><table><thead><tr><th>نوع</th><th>مبلغ</th><th>شماره</th><th>بانک</th><th>طرف حساب</th><th>سررسید</th><th></th></tr></thead><tbody id="checkRows"></tbody></table></div></section>
+<section id="installments" class="panel"><div class="card"><b>ثبت قسط</b><div class="formgrid"><div><label>عنوان / طرف حساب</label><input id="insTitle"></div><div><label>مبلغ هر قسط (تومان)</label><input id="insAmount" inputmode="numeric"></div><div><label>تعداد کل اقساط</label><input id="insCount" type="number" min="1"></div><div><label>تاریخ قسط بعدی</label><input id="insDate" placeholder="۱۴۰۵/۰۹/۱۲"></div></div><button class="btn" onclick="addInstallment()">ثبت قسط</button></div><div class="tablewrap"><table><thead><tr><th>عنوان</th><th>مبلغ قسط</th><th>پرداخت‌شده</th><th>کل اقساط</th><th>سررسید بعدی</th><th>عملیات</th></tr></thead><tbody id="installRows"></tbody></table></div></section>
+<div class="bottom"><p class="total" id="grandTotal">درآمدهای کل: ۰ تومان</p><div class="actions"><button onclick="quickAdd()">ثبت سند جدید</button><button onclick="switchTab('reports');showReport('people')">حسابداری اشخاص</button><button class="bluebtn" onclick="backup()">خروجی فایل</button></div></div>
+<div class="card" style="margin:9px"><label>بازیابی فایل پشتیبان</label><input type="file" id="restoreFile" accept="application/json"><button class="btn secondary" onclick="restore()">بازیابی اطلاعات</button><p class="muted" style="font-size:11px;line-height:1.8">اطلاعات در همین مرورگر ذخیره می‌شود. مرتب فایل پشتیبان بگیرید؛ پاک شدن داده‌های مرورگر ممکن است اطلاعات را حذف کند.</p></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),key='hm_full_v1';
+function makeId(){return (window.crypto && typeof window.crypto.randomUUID==='function') ? window.crypto.randomUUID() : ('id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));}
+let db={people:[],flows:[],checks:[],installments:[],entries:[]};
+try{let old=JSON.parse(localStorage.getItem(key)||'null');if(old)db={...db,...old};else{let p=JSON.parse(localStorage.getItem('hm_people')||'[]'),e=JSON.parse(localStorage.getItem('hm_entries')||'[]');db.people=p;db.entries=e}}catch(e){}
+const fmt=n=>new Intl.NumberFormat('fa-IR').format(Math.abs(Number(n)||0));
+const today=()=>new Intl.DateTimeFormat('fa-IR-u-ca-persian').format(new Date()).replaceAll('-','/');
+const amount=id=>{const raw=String($(id).value||'').replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-1776)).replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632));return Number(raw.replace(/[^\d]/g,''))||0};
+function persist(){
+  const savedAt=Date.now();
+  const record=JSON.stringify({savedAt,data:db});
+  try{localStorage.setItem(key,record);localStorage.setItem(key+'_saved_at',String(savedAt))}catch(e){console.warn('localStorage save failed',e)}
+  try{
+    const req=indexedDB.open('hesabdar_man_db',1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('state'))req.result.createObjectStore('state')};
+    req.onsuccess=()=>{const dbi=req.result;try{const tx=dbi.transaction('state','readwrite');tx.objectStore('state').put(record,'main');tx.oncomplete=()=>dbi.close();tx.onerror=()=>{console.warn('IndexedDB transaction failed',tx.error);dbi.close()}}catch(e){console.warn('IndexedDB write failed',e);dbi.close()}};
+    req.onerror=()=>console.warn('IndexedDB open failed',req.error);
+  }catch(e){console.warn('IndexedDB unavailable',e)}
+  render()
+}
+function unpackSaved(raw,legacyTime){
+  if(!raw)return null;
+  try{
+    const parsed=typeof raw==='string'?JSON.parse(raw):raw;
+    if(parsed && parsed.data && typeof parsed.savedAt==='number')return {data:parsed.data,savedAt:parsed.savedAt};
+    if(parsed && Array.isArray(parsed.people))return {data:parsed,savedAt:Number(legacyTime)||0};
+  }catch(e){}
+  return null;
+}
+async function loadIndexedBackup(){
+  return new Promise(resolve=>{
+    try{const req=indexedDB.open('hesabdar_man_db',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('state'))req.result.createObjectStore('state')};req.onsuccess=()=>{const dbi=req.result;let settled=false;const done=v=>{if(!settled){settled=true;resolve(v)}dbi.close()};try{const tx=dbi.transaction('state','readonly');const get=tx.objectStore('state').get('main');get.onsuccess=()=>done(unpackSaved(get.result,0));get.onerror=()=>done(null)}catch(e){done(null)}};req.onerror=()=>resolve(null)}catch(e){resolve(null)}
+  })
+}
+function switchTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id))}
+document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>switchTab(x.dataset.tab));
+document.querySelectorAll('[data-report]').forEach(x=>x.onclick=()=>showReport(x.dataset.report));
+function showReport(id){document.querySelectorAll('[data-report]').forEach(x=>x.classList.toggle('active',x.dataset.report===id));document.querySelectorAll('.reportview').forEach(x=>x.style.display=x.id===id?'block':'none')}
+function safe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addPerson(){let n=$('personName').value.trim();if(!n)return alert('نام شخص را وارد کنید');if(db.people.some(p=>p.name===n))return alert('این شخص قبلاً ثبت شده است');db.people.push({id:makeId(),name:n});$('personName').value='';persist()}
+$('addPerson').onclick=addPerson;
+function balance(id){return db.entries.filter(e=>e.pid===id).reduce((s,e)=>s+(e.type==='debit'?1:-1)*e.amount,0)}
+function addFlow(type){let pre=type==='income'?'inc':'exp',a=amount(pre+'Amount');if(!a)return alert('مبلغ معتبر وارد کنید');db.flows.push({id:makeId(),type,cat:$(pre+'Cat').value,amount:a,date:$(pre+'Date').value||today(),account:$(pre+'Account').value,desc:$(pre+'Desc').value});['Cat','Amount','Date','Account','Desc'].forEach(k=>$(pre+k).value='');persist()}
+function addCheck(){let a=amount('chAmount');if(!a)return alert('مبلغ چک را وارد کنید');db.checks.push({id:makeId(),type:$('chType').value,amount:a,no:$('chNo').value,bank:$('chBank').value,person:$('chPerson').value,date:$('chDate').value});['chAmount','chNo','chBank','chPerson','chDate'].forEach(x=>$(x).value='');persist()}
+function addInstallment(){let a=amount('insAmount'),c=Number($('insCount').value);if(!a||!c)return alert('مبلغ و تعداد اقساط را وارد کنید');db.installments.push({id:makeId(),title:$('insTitle').value,amount:a,count:c,paid:0,date:$('insDate').value});['insTitle','insAmount','insCount','insDate'].forEach(x=>$(x).value='');persist()}
+function del(arr,id){if(confirm('این مورد حذف شود؟')){db[arr]=db[arr].filter(x=>x.id!==id);persist()}}
+function payInstallment(id){let x=db.installments.find(x=>x.id===id);if(x&&x.paid<x.count){x.paid++;persist()}}
+function addEntry(){let pid=$('newPerson').value,a=amount('newAmount');if(!pid||!a)return alert('شخص و مبلغ را مشخص کنید');db.entries.push({id:makeId(),pid,type:$('newType').value,amount:a,date:$('newDate').value||today(),desc:$('newDesc').value});persist();$('quickModal')?.remove()}
+function quickAdd(){let opts=db.people.map(p=>`<option value="${p.id}">${safe(p.name)}</option>`).join('');let d=document.createElement('div');d.id='quickModal';d.style='position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:18px;z-index:9';d.innerHTML=`<div class="card" style="width:min(430px,100%);margin:0"><b>ثبت بدهکاری / بستانکاری</b><label>شخص</label><select id="newPerson">${opts}</select><label>نوع ثبت</label><select id="newType"><option value="debit">بدهکار (طلب من)</option><option value="credit">بستانکار (بدهی من)</option></select><label>مبلغ تومان</label><input id="newAmount" inputmode="numeric"><label>تاریخ</label><input id="newDate" value="${today()}"><label>شرح</label><input id="newDesc"><div class="row" style="margin-top:12px"><button class="btn" onclick="addEntry()">ثبت</button><button class="btn danger" onclick="document.getElementById('quickModal').remove()">انصراف</button></div></div>`;document.body.append(d)}
+function render(){let inc=db.flows.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0),exp=db.flows.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0),rec=0,pay=0;db.people.forEach(p=>{let b=balance(p.id);if(b>0)rec+=b;else pay-=b});
+$('sumIncome').textContent=fmt(inc);$('sumExpense').textContent=fmt(exp);$('sumReceivable').textContent=fmt(rec);$('sumPayable').textContent=fmt(pay);$('grandTotal').textContent='درآمدهای کل: '+fmt(inc)+' تومان';
+$('recent').innerHTML=[...db.flows].slice(-5).reverse().map(x=>`<div style="padding:8px;border-bottom:1px solid #ddd">${x.type==='income'?'درآمد':'هزینه'} ـ ${safe(x.cat)} <b class="${x.type==='income'?'green':'red'}">${fmt(x.amount)}</b><small class="muted"> ${safe(x.date)}</small></div>`).join('')||'<div class="empty">هنوز ثبتی انجام نشده است.</div>';
+$('peopleRows').innerHTML=db.people.map(p=>{let b=balance(p.id);return `<tr><td>${safe(p.name)}</td><td class="${b>0?'green':b<0?'red':''}">${b>0?'طلبکار ':b<0?'بدهکار ':''}${fmt(b)}</td><td><button class="smallbtn" onclick="openLedger('${p.id}')">گردش</button><button class="smallbtn" onclick="delPerson('${p.id}')">حذف</button></td></tr>`}).join('')||'<tr><td colspan="3" class="empty">شخصی ثبت نشده است</td></tr>';
+let opts='<option value="">انتخاب شخص</option>'+db.people.map(p=>`<option value="${p.id}">${safe(p.name)}</option>`).join('');let old=$('ledgerPerson').value;$('ledgerPerson').innerHTML=opts;$('ledgerPerson').value=old;$('ledgerRows').innerHTML=ledgerHtml(old);
+['income','expense'].forEach(t=>{$(t+'Rows').innerHTML=db.flows.filter(x=>x.type===t).slice().reverse().map(x=>`<tr><td class="num ${t==='income'?'green':'red'}">${fmt(x.amount)}</td><td>${safe(x.cat)}</td><td>${safe(x.account)}</td><td>${safe(x.date)}</td><td><button class="smallbtn" onclick="del('flows','${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">موردی ثبت نشده است</td></tr>'});
+$('checkRows').innerHTML=db.checks.map(x=>`<tr><td>${safe(x.type)}</td><td>${fmt(x.amount)}</td><td>${safe(x.no)}</td><td>${safe(x.bank)}</td><td>${safe(x.person)}</td><td>${safe(x.date)}</td><td><button class="smallbtn" onclick="del('checks','${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">چکی ثبت نشده است</td></tr>';
+$('installRows').innerHTML=db.installments.map(x=>`<tr><td>${safe(x.title)}</td><td>${fmt(x.amount)}</td><td>${fmt(x.paid)}</td><td>${fmt(x.count)}</td><td>${safe(x.date)}</td><td><button class="smallbtn" onclick="payInstallment('${x.id}')">ثبت پرداخت قسط</button><button class="smallbtn" onclick="del('installments','${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">قسطی ثبت نشده است</td></tr>'}
+function ledgerHtml(pid){let run=0;return db.entries.filter(x=>x.pid===pid).map(x=>{run+=(x.type==='debit'?1:-1)*x.amount;return `<tr><td>${safe(x.date)}</td><td>${safe(x.desc)}</td><td>${x.type==='debit'?fmt(x.amount):'—'}</td><td>${x.type==='credit'?fmt(x.amount):'—'}</td><td>${fmt(run)}</td><td><button class="smallbtn" onclick="editEntry('${x.id}')">ویرایش</button><button class="smallbtn" onclick="deleteEntry('${x.id}')">حذف</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">گردشی ثبت نشده است</td></tr>'}
+function editEntry(id){let x=db.entries.find(e=>e.id===id);if(!x)return;let opts=db.people.map(p=>`<option value="${p.id}" ${p.id===x.pid?'selected':''}>${safe(p.name)}</option>`).join('');let d=document.createElement('div');d.id='editEntryModal';d.style='position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:18px;z-index:10';d.innerHTML=`<div class="card" style="width:min(430px,100%);margin:0"><b>ویرایش سند</b><label>شخص</label><select id="editPerson">${opts}</select><label>نوع ثبت</label><select id="editType"><option value="debit" ${x.type==='debit'?'selected':''}>بدهکار (طلب من)</option><option value="credit" ${x.type==='credit'?'selected':''}>بستانکار (بدهی من)</option></select><label>مبلغ تومان</label><input id="editAmount" inputmode="numeric" value="${x.amount}"><label>تاریخ</label><input id="editDate" value="${safe(x.date)}"><label>شرح</label><input id="editDesc" value="${safe(x.desc)}"><div class="row" style="margin-top:12px"><button class="btn" onclick="saveEntryEdit('${id}')">ذخیره تغییرات</button><button class="btn danger" onclick="document.getElementById('editEntryModal').remove()">انصراف</button></div></div>`;document.body.append(d)}
+function saveEntryEdit(id){let x=db.entries.find(e=>e.id===id),a=amount('editAmount');if(!x||!a)return alert('مبلغ معتبر وارد کنید');x.pid=$('editPerson').value;x.type=$('editType').value;x.amount=a;x.date=$('editDate').value||today();x.desc=$('editDesc').value;let pid=x.pid;persist();$('editEntryModal')?.remove();$('ledgerPerson').value=pid;$('ledgerRows').innerHTML=ledgerHtml(pid)}
+function deleteEntry(id){if(!confirm('این سند حذف شود؟ مانده حساب دوباره محاسبه می‌شود.'))return;db.entries=db.entries.filter(e=>e.id!==id);let pid=$('ledgerPerson').value;persist();$('ledgerPerson').value=pid;$('ledgerRows').innerHTML=ledgerHtml(pid)}
+function openLedger(id){switchTab('reports');showReport('ledger');$('ledgerPerson').value=id;$('ledgerRows').innerHTML=ledgerHtml(id)}
+$('ledgerPerson').onchange=()=>{$('ledgerRows').innerHTML=ledgerHtml($('ledgerPerson').value)};
+function delPerson(id){if(db.entries.some(x=>x.pid===id))return alert('ابتدا اسناد این شخص را حذف کنید');if(confirm('شخص حذف شود؟')){db.people=db.people.filter(x=>x.id!==id);persist()}}
+async function backup(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const file=new File([blob],'hesabdar-man-backup.json',{type:'application/json'});
+  try{
+    if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
+      await navigator.share({files:[file],title:'پشتیبان حسابدار من'});
+      return;
+    }
+  }catch(e){ if(e && e.name==='AbortError') return; }
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='hesabdar-man-backup.json';a.style.display='none';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function restore(){let f=$('restoreFile').files[0];if(!f)return alert('ابتدا فایل پشتیبان را انتخاب کنید');let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||!Array.isArray(d.people)||!Array.isArray(d.flows)||!Array.isArray(d.entries))throw 0;if(confirm('اطلاعات فعلی جایگزین شود؟')){db={...db,...d};persist();alert('بازیابی انجام شد')}}catch(e){alert('فایل پشتیبان معتبر نیست')}};r.readAsText(f)}
+$('ledgerPerson').addEventListener('change',()=>{$('ledgerRows').innerHTML=ledgerHtml($('ledgerPerson').value)});
+['incDate','expDate','chDate','insDate'].forEach(id=>$(id).value=today());
+(async()=>{
+  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+  let localSaved=null;
+  try{localSaved=unpackSaved(localStorage.getItem(key),localStorage.getItem(key+'_saved_at'))}catch(e){}
+  const indexedSaved=await loadIndexedBackup();
+  const best=(!localSaved || (indexedSaved && indexedSaved.savedAt>localSaved.savedAt))?indexedSaved:localSaved;
+  if(best && best.data){db={...db,...best.data};}
+  render();
+})();
+</script></body></html>
