@@ -34,7 +34,7 @@ label{display:block;font-size:12px;color:#625b64;margin:9px 0 5px}input,select,t
 <div class="metrics"><div class="metric"><small>جمع درآمدها</small><strong class="green" id="sumIncome">۰</strong></div><div class="metric"><small>جمع هزینه‌ها</small><strong class="red" id="sumExpense">۰</strong></div><div class="metric"><small>طلب از اشخاص</small><strong id="sumReceivable">۰</strong></div><div class="metric"><small>بدهی به اشخاص</small><strong id="sumPayable">۰</strong></div></div>
 <div class="card"><b>آخرین ثبت‌ها</b><div id="recent"></div></div></div>
 <div id="people" class="reportview" style="display:none"><div class="card"><div class="row"><input id="personName" placeholder="نام شخص یا طرف حساب"><button class="btn" id="addPerson">افزودن شخص</button></div></div><div class="tablewrap"><table><thead><tr><th>نام شخص</th><th>مانده حساب</th><th>عملیات</th></tr></thead><tbody id="peopleRows"></tbody></table></div></div>
-<div id="ledger" class="reportview" style="display:none"><div class="card"><label>انتخاب شخص</label><select id="ledgerPerson"></select></div><div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>شرح</th><th>بدهکار</th><th>بستانکار</th><th>مانده</th><th>عملیات</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div>
+<div id="ledger" class="reportview" style="display:none"><div class="card"><label>انتخاب شخص</label><select id="ledgerPerson"></select></div><div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>شرح</th><th>بدهکار</th><th>بستانکار</th><th>مانده</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div>
 </section>
 <section id="income" class="panel"><div class="card"><b>ثبت درآمد جدید</b><div class="formgrid"><div><label>دسته‌بندی</label><input id="incCat" placeholder="مثلاً حقوق، فروش"></div><div><label>مبلغ (تومان)</label><input id="incAmount" inputmode="numeric" placeholder="مبلغ"></div><div><label>تاریخ</label><input id="incDate" placeholder="۱۴۰۵/۰۹/۱۲"></div><div><label>حساب</label><input id="incAccount" placeholder="نقدی، بانک..."></div><div class="full"><label>شرح</label><input id="incDesc" placeholder="توضیحات"></div></div><button class="btn" onclick="addFlow('income')">ثبت درآمد جدید</button></div><div class="tablewrap"><table><thead><tr><th>مبلغ (تومان)</th><th>دسته‌بندی</th><th>حساب</th><th>تاریخ</th><th>عملیات</th></tr></thead><tbody id="incomeRows"></tbody></table></div></section>
 <section id="expense" class="panel"><div class="card"><b>ثبت هزینه جدید</b><div class="formgrid"><div><label>دسته‌بندی</label><input id="expCat" placeholder="مثلاً خوراک، قبض"></div><div><label>مبلغ (تومان)</label><input id="expAmount" inputmode="numeric" placeholder="مبلغ"></div><div><label>تاریخ</label><input id="expDate" placeholder="۱۴۰۵/۰۹/۱۲"></div><div><label>حساب</label><input id="expAccount" placeholder="نقدی، بانک..."></div><div class="full"><label>شرح</label><input id="expDesc" placeholder="توضیحات"></div></div><button class="btn" onclick="addFlow('expense')">ثبت هزینه جدید</button></div><div class="tablewrap"><table><thead><tr><th>مبلغ (تومان)</th><th>دسته‌بندی</th><th>حساب</th><th>تاریخ</th><th>عملیات</th></tr></thead><tbody id="expenseRows"></tbody></table></div></section>
@@ -51,32 +51,7 @@ try{let old=JSON.parse(localStorage.getItem(key)||'null');if(old)db={...db,...ol
 const fmt=n=>new Intl.NumberFormat('fa-IR').format(Math.abs(Number(n)||0));
 const today=()=>new Intl.DateTimeFormat('fa-IR-u-ca-persian').format(new Date()).replaceAll('-','/');
 const amount=id=>{const raw=String($(id).value||'').replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-1776)).replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632));return Number(raw.replace(/[^\d]/g,''))||0};
-function persist(){
-  const savedAt=Date.now();
-  const record=JSON.stringify({savedAt,data:db});
-  try{localStorage.setItem(key,record);localStorage.setItem(key+'_saved_at',String(savedAt))}catch(e){console.warn('localStorage save failed',e)}
-  try{
-    const req=indexedDB.open('hesabdar_man_db',1);
-    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('state'))req.result.createObjectStore('state')};
-    req.onsuccess=()=>{const dbi=req.result;try{const tx=dbi.transaction('state','readwrite');tx.objectStore('state').put(record,'main');tx.oncomplete=()=>dbi.close();tx.onerror=()=>{console.warn('IndexedDB transaction failed',tx.error);dbi.close()}}catch(e){console.warn('IndexedDB write failed',e);dbi.close()}};
-    req.onerror=()=>console.warn('IndexedDB open failed',req.error);
-  }catch(e){console.warn('IndexedDB unavailable',e)}
-  render()
-}
-function unpackSaved(raw,legacyTime){
-  if(!raw)return null;
-  try{
-    const parsed=typeof raw==='string'?JSON.parse(raw):raw;
-    if(parsed && parsed.data && typeof parsed.savedAt==='number')return {data:parsed.data,savedAt:parsed.savedAt};
-    if(parsed && Array.isArray(parsed.people))return {data:parsed,savedAt:Number(legacyTime)||0};
-  }catch(e){}
-  return null;
-}
-async function loadIndexedBackup(){
-  return new Promise(resolve=>{
-    try{const req=indexedDB.open('hesabdar_man_db',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('state'))req.result.createObjectStore('state')};req.onsuccess=()=>{const dbi=req.result;let settled=false;const done=v=>{if(!settled){settled=true;resolve(v)}dbi.close()};try{const tx=dbi.transaction('state','readonly');const get=tx.objectStore('state').get('main');get.onsuccess=()=>done(unpackSaved(get.result,0));get.onerror=()=>done(null)}catch(e){done(null)}};req.onerror=()=>resolve(null)}catch(e){resolve(null)}
-  })
-}
+function persist(){localStorage.setItem(key,JSON.stringify(db));render()}
 function switchTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id))}
 document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>switchTab(x.dataset.tab));
 document.querySelectorAll('[data-report]').forEach(x=>x.onclick=()=>showReport(x.dataset.report));
@@ -100,37 +75,12 @@ let opts='<option value="">انتخاب شخص</option>'+db.people.map(p=>`<opti
 ['income','expense'].forEach(t=>{$(t+'Rows').innerHTML=db.flows.filter(x=>x.type===t).slice().reverse().map(x=>`<tr><td class="num ${t==='income'?'green':'red'}">${fmt(x.amount)}</td><td>${safe(x.cat)}</td><td>${safe(x.account)}</td><td>${safe(x.date)}</td><td><button class="smallbtn" onclick="del('flows','${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">موردی ثبت نشده است</td></tr>'});
 $('checkRows').innerHTML=db.checks.map(x=>`<tr><td>${safe(x.type)}</td><td>${fmt(x.amount)}</td><td>${safe(x.no)}</td><td>${safe(x.bank)}</td><td>${safe(x.person)}</td><td>${safe(x.date)}</td><td><button class="smallbtn" onclick="del('checks','${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">چکی ثبت نشده است</td></tr>';
 $('installRows').innerHTML=db.installments.map(x=>`<tr><td>${safe(x.title)}</td><td>${fmt(x.amount)}</td><td>${fmt(x.paid)}</td><td>${fmt(x.count)}</td><td>${safe(x.date)}</td><td><button class="smallbtn" onclick="payInstallment('${x.id}')">ثبت پرداخت قسط</button><button class="smallbtn" onclick="del('installments','${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">قسطی ثبت نشده است</td></tr>'}
-function ledgerHtml(pid){let run=0;return db.entries.filter(x=>x.pid===pid).map(x=>{run+=(x.type==='debit'?1:-1)*x.amount;return `<tr><td>${safe(x.date)}</td><td>${safe(x.desc)}</td><td>${x.type==='debit'?fmt(x.amount):'—'}</td><td>${x.type==='credit'?fmt(x.amount):'—'}</td><td>${fmt(run)}</td><td><button class="smallbtn" onclick="editEntry('${x.id}')">ویرایش</button><button class="smallbtn" onclick="deleteEntry('${x.id}')">حذف</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">گردشی ثبت نشده است</td></tr>'}
-function editEntry(id){let x=db.entries.find(e=>e.id===id);if(!x)return;let opts=db.people.map(p=>`<option value="${p.id}" ${p.id===x.pid?'selected':''}>${safe(p.name)}</option>`).join('');let d=document.createElement('div');d.id='editEntryModal';d.style='position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:18px;z-index:10';d.innerHTML=`<div class="card" style="width:min(430px,100%);margin:0"><b>ویرایش سند</b><label>شخص</label><select id="editPerson">${opts}</select><label>نوع ثبت</label><select id="editType"><option value="debit" ${x.type==='debit'?'selected':''}>بدهکار (طلب من)</option><option value="credit" ${x.type==='credit'?'selected':''}>بستانکار (بدهی من)</option></select><label>مبلغ تومان</label><input id="editAmount" inputmode="numeric" value="${x.amount}"><label>تاریخ</label><input id="editDate" value="${safe(x.date)}"><label>شرح</label><input id="editDesc" value="${safe(x.desc)}"><div class="row" style="margin-top:12px"><button class="btn" onclick="saveEntryEdit('${id}')">ذخیره تغییرات</button><button class="btn danger" onclick="document.getElementById('editEntryModal').remove()">انصراف</button></div></div>`;document.body.append(d)}
-function saveEntryEdit(id){let x=db.entries.find(e=>e.id===id),a=amount('editAmount');if(!x||!a)return alert('مبلغ معتبر وارد کنید');x.pid=$('editPerson').value;x.type=$('editType').value;x.amount=a;x.date=$('editDate').value||today();x.desc=$('editDesc').value;let pid=x.pid;persist();$('editEntryModal')?.remove();$('ledgerPerson').value=pid;$('ledgerRows').innerHTML=ledgerHtml(pid)}
-function deleteEntry(id){if(!confirm('این سند حذف شود؟ مانده حساب دوباره محاسبه می‌شود.'))return;db.entries=db.entries.filter(e=>e.id!==id);let pid=$('ledgerPerson').value;persist();$('ledgerPerson').value=pid;$('ledgerRows').innerHTML=ledgerHtml(pid)}
+function ledgerHtml(pid){let run=0;return db.entries.filter(x=>x.pid===pid).map(x=>{run+=(x.type==='debit'?1:-1)*x.amount;return `<tr><td>${safe(x.date)}</td><td>${safe(x.desc)}</td><td>${x.type==='debit'?fmt(x.amount):'—'}</td><td>${x.type==='credit'?fmt(x.amount):'—'}</td><td>${fmt(run)}</td></tr>`}).join('')||'<tr><td colspan="5" class="empty">گردشی ثبت نشده است</td></tr>'}
 function openLedger(id){switchTab('reports');showReport('ledger');$('ledgerPerson').value=id;$('ledgerRows').innerHTML=ledgerHtml(id)}
 $('ledgerPerson').onchange=()=>{$('ledgerRows').innerHTML=ledgerHtml($('ledgerPerson').value)};
 function delPerson(id){if(db.entries.some(x=>x.pid===id))return alert('ابتدا اسناد این شخص را حذف کنید');if(confirm('شخص حذف شود؟')){db.people=db.people.filter(x=>x.id!==id);persist()}}
-async function backup(){
-  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
-  const file=new File([blob],'hesabdar-man-backup.json',{type:'application/json'});
-  try{
-    if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
-      await navigator.share({files:[file],title:'پشتیبان حسابدار من'});
-      return;
-    }
-  }catch(e){ if(e && e.name==='AbortError') return; }
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='hesabdar-man-backup.json';a.style.display='none';
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),3000);
-}
-function restore(){let f=$('restoreFile').files[0];if(!f)return alert('ابتدا فایل پشتیبان را انتخاب کنید');let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||!Array.isArray(d.people)||!Array.isArray(d.flows)||!Array.isArray(d.entries))throw 0;if(confirm('اطلاعات فعلی جایگزین شود؟')){db={...db,...d};persist();alert('بازیابی انجام شد')}}catch(e){alert('فایل پشتیبان معتبر نیست')}};r.readAsText(f)}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hesabdar-man-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function restore(){let f=$('restoreFile').files[0];if(!f)return alert('ابتدا فایل پشتیبان را انتخاب کنید');let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.people||!d.flows||!d.entries)throw 0;if(confirm('اطلاعات فعلی جایگزین شود؟')){db={...db,...d};persist();alert('بازیابی انجام شد')}}catch(e){alert('فایل پشتیبان معتبر نیست')}};r.readAsText(f)}
 $('ledgerPerson').addEventListener('change',()=>{$('ledgerRows').innerHTML=ledgerHtml($('ledgerPerson').value)});
-['incDate','expDate','chDate','insDate'].forEach(id=>$(id).value=today());
-(async()=>{
-  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
-  let localSaved=null;
-  try{localSaved=unpackSaved(localStorage.getItem(key),localStorage.getItem(key+'_saved_at'))}catch(e){}
-  const indexedSaved=await loadIndexedBackup();
-  const best=(!localSaved || (indexedSaved && indexedSaved.savedAt>localSaved.savedAt))?indexedSaved:localSaved;
-  if(best && best.data){db={...db,...best.data};}
-  render();
-})();
+['incDate','expDate','chDate','insDate'].forEach(id=>$(id).value=today());render();
 </script></body></html>
